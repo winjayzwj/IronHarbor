@@ -1,0 +1,16 @@
+[package]
+name = "iron-harbor"
+version = "1.4.0"
+edition = "2024"
+publish = false
+description = "铁湾远征 · An offline pixel-art strategy campaign for macOS"
+
+[dependencies]
+gpui = { version = "=0.2.2", default-features = false, features = ["font-kit", "runtime_shaders"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 2
+strip = "debuginfo"
