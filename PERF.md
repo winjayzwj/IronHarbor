@@ -4,10 +4,11 @@
 
 ## Windows x64 构建
 
-- [Windows 原生构建](https://github.com/winjayzwj/IronHarbor/actions/runs/49461699529)使用提交 [6aa28de](https://github.com/winjayzwj/IronHarbor/commit/6aa28de18185d42d2032affbfa7dbd6efc5b1a85)，运行环境为 Windows Server 2025、x86_64 MSVC 和 Windows SDK 10.0.26100.0。
+- [Windows 原生构建](https://github.com/winjayzwj/IronHarbor/actions/runs/49464508480)使用提交 [68aacf7](https://github.com/winjayzwj/IronHarbor/commit/68aacf7731b239c7d973d0e75b574b12ebd3d0b9)，运行环境为 Windows Server 2025、x86_64 MSVC 和 Windows SDK 10.0.26100.0。
 - 格式检查和 Clippy 严格检查通过。73 项库测试和 9 项客户端测试均通过，包含对 WinMM 所用 WAV 文件头、样本振幅和播放时长的检查。Cargo 提醒间接依赖 `proc-macro-error2 2.0.1` 存在未来 Rust 兼容风险。
-- 脚本从包含空格和中文的路径解压便携 ZIP，使用同一个独立存档目录启动两次。两次均通过 GPUI 首帧回调检查，战役种子均为 66610300，初始编制均为 29 个单位。验证程序要求场景已生成控件、游戏状态有效、存档可写，再保存退出。
-- [便携包](https://github.com/winjayzwj/IronHarbor/actions/runs/49461699529/artifacts/16843821715)中 `IronHarbor-1.4.0-Windows-x64.zip` 的 SHA-256 为 `51b85ffd60acfb47d3c7d6e0989c9bf2b6b6c7bf0e12b9beda22ba1dcee2c93e`。解压后的 `SHA256SUMS.txt` 列出游戏和说明文件的校验值。
+- 首次构建的依赖表出现 `VCRUNTIME140.dll`。打包脚本已改用 MSVC 的 `+crt-static`，并为 Windows 测试步骤加入 `dumpbin /dependents` 检查。当前产物没有额外的 Visual C++ 可再发行组件 DLL 导入。
+- 脚本从包含空格和中文的路径解压便携 ZIP，使用同一个独立存档目录启动两次。两次均通过 GPUI 首帧回调检查，战役种子均为 571151576，初始编制均为 29 个单位。验证程序要求场景已生成控件、游戏状态有效、存档可写，再保存退出。
+- [便携包](https://github.com/winjayzwj/IronHarbor/actions/runs/49464508480/artifacts/16844528019)中 `IronHarbor-1.4.0-Windows-x64.zip` 的 SHA-256 为 `5018efdfb9336b95a72f2e53ed99a79c85009041bc5316b0149db89f9dbe78f2`。解压后的 `SHA256SUMS.txt` 列出游戏和说明文件的校验值。
 - 在可用的 Windows 图形环境中，执行 `./scripts/windows.ps1 -Test -VerifyWindow` 复验。该自动化流程覆盖窗口构建和存读档，未覆盖 Windows 10/11 实体机上的长时间交互、显卡兼容性、帧率或实际听感。Windows 便携版未签名。
 
 ## macOS 本机环境

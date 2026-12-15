@@ -2,7 +2,7 @@
 
 《铁湾远征》是一款用 Rust 和 GPUI 开发的中文单人即时策略游戏。在铁湾港训练部队，框选卫队穿过河谷，追击抢走补给的车队，或派船开辟新的商路。敌军由本地程序控制，游玩无需联网或登录。
 
-[Windows 便携包](https://github.com/winjayzwj/IronHarbor/actions/runs/49461699529/artifacts/16843821715) · [构建记录](https://github.com/winjayzwj/IronHarbor/actions/runs/49461699529) · [指挥速查](#指挥速查) · [源码与构建](#源码与构建) · [验收记录](PERF.md)
+[Windows 便携包](https://github.com/winjayzwj/IronHarbor/actions/runs/49464508480/artifacts/16844528019) · [构建记录](https://github.com/winjayzwj/IronHarbor/actions/runs/49464508480) · [指挥速查](#指挥速查) · [源码与构建](#源码与构建) · [验收记录](PERF.md)
 
 ![铁湾港司令部和海岸公路](assets/frontline.png)
 
@@ -13,11 +13,11 @@
 | Windows x64 | 完整解压便携包，运行 `IronHarbor.exe` | Ctrl+S | F11 或 Ctrl+F |
 | macOS · Apple Silicon | 打开 `铁湾远征 · 前线.app` | ⌘S | ⌘F |
 
-**获取 Windows 客户端**时，可在 [Windows x64 client](https://github.com/winjayzwj/IronHarbor/actions/workflows/windows.yml) 中打开成功的构建，在 Artifacts 下下载 `IronHarbor-Windows-x64`。如果下载的是外层压缩包，先解压，再提取其中的 `IronHarbor-1.4.0-Windows-x64.zip`。GitHub 下载构建产物可能需要登录。构建产物有保留期限，源码包含完整的本地打包脚本。
+**获取 Windows 客户端**时，可在 [Windows x64 client](https://github.com/winjayzwj/IronHarbor/actions/workflows/windows.yml) 中打开成功的构建，在 Artifacts 下下载 `IronHarbor-Windows-x64`。如果下载的是外层压缩包，先解压，再提取其中的 `IronHarbor-1.4.0-Windows-x64.zip`。GitHub 下载构建产物可能需要登录。本次构建产物由 GitHub 临时保存至 2027 年 3 月 15 日。源码包含完整的本地打包脚本。
 
-1.4.0 的[构建记录](https://github.com/winjayzwj/IronHarbor/actions/runs/49461699529)对应源代码 [6aa28de](https://github.com/winjayzwj/IronHarbor/commit/6aa28de18185d42d2032affbfa7dbd6efc5b1a85)。内层游戏 ZIP 的 SHA-256 为 `51b85ffd60acfb47d3c7d6e0989c9bf2b6b6c7bf0e12b9beda22ba1dcee2c93e`。
+1.4.0 的[构建记录](https://github.com/winjayzwj/IronHarbor/actions/runs/49464508480)对应源代码 [68aacf7](https://github.com/winjayzwj/IronHarbor/commit/68aacf7731b239c7d973d0e75b574b12ebd3d0b9)。内层游戏 ZIP 的 SHA-256 为 `5018efdfb9336b95a72f2e53ed99a79c85009041bc5316b0149db89f9dbe78f2`。
 
-Windows 版使用系统原生窗口、Direct3D 和内置中文字库，无需安装 Rust 或单独安装字体。建议使用 Windows 10 22H2 或 Windows 11 x64。Windows 可执行文件未做商业代码签名。Mac 构建为 arm64 本机临时签名，未做 Apple 公证。程序声明最低 macOS 13，旧版 macOS 和 Intel Mac 未验收。
+Windows 版使用原生窗口、Direct3D 和内置中文字库。Visual C++ 运行库已静态链接，游玩无需安装 Rust、额外字体或单独的 VC++ 运行库。建议使用 Windows 10 22H2 或 Windows 11 x64。Windows 可执行文件未做商业代码签名。Mac 构建为 arm64 本机临时签名，未做 Apple 公证。程序声明最低 macOS 13，旧版 macOS 和 Intel Mac 未验收。
 
 ## 第一场陆战
 
