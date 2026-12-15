@@ -511,7 +511,11 @@ impl Harbor {
         p.button(
             rect(x + 73., y + 307., 352., 49.),
             Direct(C::Rebuild),
-            "重整防线    ↵",
+            if cfg!(target_os = "windows") {
+                "重整防线    Enter"
+            } else {
+                "重整防线    ↵"
+            },
             Gold,
             17.,
         );

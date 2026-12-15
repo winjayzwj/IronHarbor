@@ -124,8 +124,24 @@ pub fn directory() -> PathBuf {
     if let Some(d) = std::env::var_os("IRON_HARBOR_SAVE_DIR") {
         return d.into();
     }
-    PathBuf::from(std::env::var_os("HOME").expect("HOME"))
-        .join("Library/Application Support/IronHarbor/Frontline")
+    #[cfg(target_os = "windows")]
+    {
+        let local = std::env::var_os("LOCALAPPDATA")
+            .filter(|p| !p.is_empty())
+            .map(PathBuf::from)
+            .or_else(|| {
+                std::env::var_os("USERPROFILE")
+                    .filter(|p| !p.is_empty())
+                    .map(|home| PathBuf::from(home).join("AppData/Local"))
+            })
+            .expect("Windows local user profile");
+        local.join("IronHarbor/Frontline")
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        PathBuf::from(std::env::var_os("HOME").expect("HOME"))
+            .join("Library/Application Support/IronHarbor/Frontline")
+    }
 }
 
 fn write_snapshot(path: &Path, book: &Book) -> io::Result<()> {

@@ -469,6 +469,15 @@ impl Pen<'_> {
             return;
         }
         let scale = self.layout.scale;
+        #[cfg(target_os = "windows")]
+        let mut f = match face {
+            _ if s == "⚙" || s == "↵" => font("Segoe UI Symbol"),
+            Mono if s.is_ascii() => font("Consolas").bold(),
+            Digits if s.is_ascii() => font("Segoe UI").bold(),
+            Body => font("Iron Harbor Sans"),
+            _ => font("Iron Harbor Sans").bold(),
+        };
+        #[cfg(not(target_os = "windows"))]
         let mut f = match face {
             Mono => font("Menlo").bold(),
             Digits => font("DIN Alternate").bold(),

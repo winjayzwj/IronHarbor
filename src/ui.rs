@@ -247,6 +247,8 @@ pub struct Harbor {
     dragged: bool,
     scroll_sum: f32,
     probe: Option<RefCell<Probe>>,
+    #[cfg(target_os = "windows")]
+    verify_frame: bool,
     sound: Sound,
 }
 fn layout(window: &Window) -> Layout {
@@ -430,6 +432,9 @@ impl Harbor {
             dragged: false,
             scroll_sum: 0.,
             probe: std::env::var_os("IRON_HARBOR_PROFILE").map(|_| RefCell::new(Probe::default())),
+            #[cfg(target_os = "windows")]
+            verify_frame: std::env::var_os("IRON_HARBOR_SAVE_DIR").is_some()
+                && std::env::args_os().any(|v| v == "--verify-window"),
             sound: Sound::new(),
         };
         s.new_winter = !s.game().winter;
@@ -1510,13 +1515,23 @@ impl Harbor {
         }
         let k = e.keystroke.key.as_str();
         let md = e.keystroke.modifiers;
-        if md.platform {
+        // Keep Ctrl+1..4 available for control groups on Windows.
+        let shortcut = if cfg!(target_os = "windows") {
+            md.control && matches!(k, "s" | "f")
+        } else {
+            md.platform
+        };
+        if shortcut {
             if k == "s" {
                 self.perform(Save, false);
                 cx.notify();
             } else if k == "f" {
                 w.toggle_fullscreen();
             }
+            return;
+        }
+        if cfg!(target_os = "windows") && k == "f11" {
+            w.toggle_fullscreen();
             return;
         }
         if self.tab == Tab::Map && self.field_key(k, md.shift, md.control) {
@@ -1838,6 +1853,20 @@ impl Render for Harbor {
                                 hits: &mut hits,
                             };
                             s.paint(&mut p);
+                            #[cfg(target_os = "windows")]
+                            if s.verify_frame {
+                                s.verify_frame = false;
+                                assert!(s.writer.is_some() && s.save_error.is_none());
+                                assert!(!hits.is_empty() && s.game().validate());
+                                // Only reached after GPUI has built the actual first
+                                // scene, loaded embedded textures and shaped Chinese text.
+                                cx.defer_in(win, |s, _, cx| {
+                                    s.finish();
+                                    std::fs::write(directory().join("frame-ok"), "1")
+                                        .expect("write smoke result");
+                                    cx.quit();
+                                });
+                            }
                             if let Some(probe) = &s.probe {
                                 probe.borrow_mut().sample(start, active, s.tab);
                             }

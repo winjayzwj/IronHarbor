@@ -1,0 +1,59 @@
+name: Windows x64 client
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 55
+    env:
+      CARGO_BUILD_JOBS: 3
+      CARGO_TERM_COLOR: never
+      RUSTUP_TOOLCHAIN: 1.100.1-x86_64-pc-windows-msvc
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust with MSVC
+        run: |
+          rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal --component rustfmt,clippy
+          if ($LASTEXITCODE) { throw 'Toolchain setup failed.' }
+          rustc -vV
+          cargo --version
+      - name: Restore Rust dependencies
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cache
+        with:
+          key: win-msvc-${{ env.RUSTUP_TOOLCHAIN }}-${{ hashFiles('Cargo.lock') }}
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target/release/build
+            target/release/.fingerprint
+            target/release/deps
+      - name: Lint, test, package, then open and reopen the native window
+        run: ./scripts/windows.ps1 -Test -VerifyWindow
+      - name: Cache compiled dependencies
+        if: always() && steps.cache.outputs.cache-hit != 'true' && steps.cache.outputs.cache-primary-key != ''
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target/release/build
+            target/release/.fingerprint
+            target/release/deps
+      - name: Upload the portable Windows game
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: IronHarbor-Windows-x64
+          path: dist/IronHarbor-*-Windows-x64.zip
+          compression-level: 0
+          if-no-files-found: error

@@ -651,7 +651,11 @@ impl Harbor {
                 p.button(
                     rect(x + w - 99., y + 34., 86., 28.),
                     target,
-                    "回放  ▸",
+                    if cfg!(target_os = "windows") {
+                        "回放  ▶"
+                    } else {
+                        "回放  ▸"
+                    },
                     Active,
                     12.,
                 );
@@ -1255,7 +1259,11 @@ impl Harbor {
                 ("←  →  /  B", "切换地图据点或翻页  /  定位铁湾港"),
                 (
                     "滚轮  /  拖动",
-                    "滚轮缩放，WASD、中键或 Option 拖动平移。G 全图，V 小地图，E 边缘滚屏。",
+                    if cfg!(target_os = "windows") {
+                        "滚轮缩放，WASD、中键或 Alt 拖动平移。G 全图，V 小地图，E 边缘滚屏。"
+                    } else {
+                        "滚轮缩放，WASD、中键或 Option 拖动平移。G 全图，V 小地图，E 边缘滚屏。"
+                    },
                 ),
                 (
                     "Tab  /  回车",
@@ -1263,7 +1271,11 @@ impl Harbor {
                 ),
                 (
                     "M / R / I / O",
-                    "战役目标 / 仓库 / 情报 / 设置。按 Esc 返回，⌘S 保存。",
+                    if cfg!(target_os = "windows") {
+                        "战役目标 / 仓库 / 情报 / 设置。按 Esc 返回，Ctrl+S 保存。"
+                    } else {
+                        "战役目标 / 仓库 / 情报 / 设置。按 Esc 返回，⌘S 保存。"
+                    },
                 ),
             ],
         ];

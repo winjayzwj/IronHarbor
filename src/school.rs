@@ -249,7 +249,11 @@ impl Harbor {
         p.button(
             rect(a + w * 0.43 + 10., y + 487., w * 0.57 - 10., 48.),
             BeginDrill(false),
-            "开始演习   ↵",
+            if cfg!(target_os = "windows") {
+                "开始演习   Enter"
+            } else {
+                "开始演习   ↵"
+            },
             Gold,
             15.,
         );
