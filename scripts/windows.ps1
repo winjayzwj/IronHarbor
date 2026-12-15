@@ -4,6 +4,10 @@ param([switch]$Test, [switch]$VerifyWindow)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $root = Split-Path -Parent $PSScriptRoot
+$previousPath = $env:PATH
+$previousSdk = $env:GPUI_FXC_PATH
+$previousTarget = $env:CARGO_TARGET_DIR
+$previousFlags = $env:CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS
 Push-Location $root
 try {
     if (-not $IsWindows) { throw 'Build this target on Windows with PowerShell 7.' }
@@ -21,18 +25,34 @@ try {
     if (-not (Test-Path "$sdk\rc.exe")) { throw 'Missing Windows SDK resource compiler.' }
     $env:PATH = "$sdk;$env:PATH"
     $env:CARGO_TARGET_DIR = Join-Path $root 'target'
+    # Keep the Visual C++ runtime inside the game. Explicit --target keeps
+    # these flags out of host build scripts and procedural macros.
+    $triple = 'x86_64-pc-windows-msvc'
+    $env:CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS = '-C target-feature=+crt-static'
     Write-Host "Windows SDK $sdk"
     if ($Test) {
         cargo fmt --all -- --check
         if ($LASTEXITCODE) { throw 'Rust formatting check failed.' }
-        cargo clippy --release --locked --all-targets -- -D warnings
+        cargo clippy --target $triple --release --locked --all-targets -- -D warnings
         if ($LASTEXITCODE) { throw 'Clippy failed.' }
-        cargo test --locked --release --all-targets -- --test-threads=2
+        cargo test --target $triple --locked --release --all-targets -- --test-threads=2
         if ($LASTEXITCODE) { throw 'Tests failed.' }
     }
-    cargo build --release --locked --bin iron-harbor
+    cargo build --target $triple --release --locked --bin iron-harbor
     if ($LASTEXITCODE) { throw 'Release build failed.' }
-    $binary = Join-Path $root 'target\release\iron-harbor.exe'
+    $binary = Join-Path $root "target\$triple\release\iron-harbor.exe"
+    if ($Test) {
+        $vswhere = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Microsoft Visual Studio\Installer\vswhere.exe'
+        $dumpbin = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -find 'VC\Tools\MSVC\**\bin\Hostx64\x64\dumpbin.exe' |
+            Select-Object -First 1
+        if (-not $dumpbin) { throw 'Install the Visual Studio x64 tools to inspect runtime dependencies.' }
+        $imports = & $dumpbin /nologo /dependents $binary
+        if ($LASTEXITCODE) { throw 'Could not inspect PE imports.' }
+        $imports | Write-Host
+        if ($imports -match '(?i)\b(?:vcruntime|msvcp|concrt)\d+[^\s]*\.dll') {
+            throw 'The portable client must not require a separate Visual C++ runtime.'
+        }
+    }
     $info = (Get-Item -LiteralPath $binary).VersionInfo
     $version = [string]$info.ProductVersion
     $manifestVersion = 'version = "' + $version + '"'
@@ -95,5 +115,9 @@ try {
         }
     }
 } finally {
+    $env:PATH = $previousPath
+    $env:GPUI_FXC_PATH = $previousSdk
+    $env:CARGO_TARGET_DIR = $previousTarget
+    $env:CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS = $previousFlags
     Pop-Location
 }

@@ -30,13 +30,16 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: cache
         with:
-          key: win-msvc-${{ env.RUSTUP_TOOLCHAIN }}-${{ hashFiles('Cargo.lock') }}
+          key: win-msvc-static-v1-${{ env.RUSTUP_TOOLCHAIN }}-${{ hashFiles('Cargo.lock') }}
           path: |
             ~/.cargo/registry/index
             ~/.cargo/registry/cache
             target/release/build
             target/release/.fingerprint
             target/release/deps
+            target/x86_64-pc-windows-msvc/release/build
+            target/x86_64-pc-windows-msvc/release/.fingerprint
+            target/x86_64-pc-windows-msvc/release/deps
       - name: Lint, test, package, then open and reopen the native window
         run: ./scripts/windows.ps1 -Test -VerifyWindow
       - name: Cache compiled dependencies
@@ -50,6 +53,9 @@ jobs:
             target/release/build
             target/release/.fingerprint
             target/release/deps
+            target/x86_64-pc-windows-msvc/release/build
+            target/x86_64-pc-windows-msvc/release/.fingerprint
+            target/x86_64-pc-windows-msvc/release/deps
       - name: Upload the portable Windows game
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
