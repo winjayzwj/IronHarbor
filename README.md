@@ -1,17 +1,23 @@
 # 铁湾远征 1.4 · 前线
 
-一个给 Apple 芯片 Mac 的中文单人即时策略游戏。你从西海岸的铁湾港出发，经营基地、派出车队、接管村镇，并在敌军来袭时守住补给线。敌方由本地程序控制，游戏无需登录或联网。世界、角色、素材和交锋规则均为独立设计。
+《铁湾远征》是一款用 Rust 和 GPUI 开发的中文单人即时策略游戏。在铁湾港训练部队，框选卫队穿过河谷，追击抢走补给的车队，或派船开辟新的商路。敌军由本地程序控制，游玩无需联网或登录。
+
+[Windows 便携包](https://github.com/winjayzwj/IronHarbor/actions/runs/49461699529/artifacts/16843821715) · [构建记录](https://github.com/winjayzwj/IronHarbor/actions/runs/49461699529) · [指挥速查](#指挥速查) · [源码与构建](#源码与构建) · [验收记录](PERF.md)
+
+![铁湾港司令部和海岸公路](assets/frontline.png)
 
 ## 开始游戏
 
-在本机项目中双击 `铁湾远征 · 前线.app`，或运行下面的命令。
+| 系统 | 启动方式 | 手动保存 | 切换全屏 |
+| --- | --- | --- | --- |
+| Windows x64 | 完整解压便携包，运行 `IronHarbor.exe` | Ctrl+S | F11 或 Ctrl+F |
+| macOS · Apple Silicon | 打开 `铁湾远征 · 前线.app` | ⌘S | ⌘F |
 
-```sh
-cd ~/home/IronHarbor
-open 'dist/Release/铁湾远征 · 前线.app'
-```
+**获取 Windows 客户端**时，可在 [Windows x64 client](https://github.com/winjayzwj/IronHarbor/actions/workflows/windows.yml) 中打开成功的构建，在 Artifacts 下下载 `IronHarbor-Windows-x64`。如果下载的是外层压缩包，先解压，再提取其中的 `IronHarbor-1.4.0-Windows-x64.zip`。GitHub 下载构建产物可能需要登录。构建产物有保留期限，源码包含完整的本地打包脚本。
 
-如果只拿到了客户端，双击应用即可，所有素材都随包内置。当前提供 arm64 本机签名版本，未做 Apple 公证。构建机为 macOS 27.2.1。程序声明最低 macOS 13，未在旧版系统或 Intel Mac 上验收。
+1.4.0 的[构建记录](https://github.com/winjayzwj/IronHarbor/actions/runs/49461699529)对应源代码 [6aa28de](https://github.com/winjayzwj/IronHarbor/commit/6aa28de18185d42d2032affbfa7dbd6efc5b1a85)。内层游戏 ZIP 的 SHA-256 为 `51b85ffd60acfb47d3c7d6e0989c9bf2b6b6c7bf0e12b9beda22ba1dcee2c93e`。
+
+Windows 版使用系统原生窗口、Direct3D 和内置中文字库，无需安装 Rust 或单独安装字体。建议使用 Windows 10 22H2 或 Windows 11 x64。Windows 可执行文件未做商业代码签名。Mac 构建为 arm64 本机临时签名，未做 Apple 公证。程序声明最低 macOS 13，旧版 macOS 和 Intel Mac 未验收。
 
 ## 第一场陆战
 
@@ -71,7 +77,7 @@ open 'dist/Release/铁湾远征 · 前线.app'
 
 ## 地图和基地
 
-- **按住中键拖动、Option 加左键拖动或使用 WASD** 平移。滚轮以光标为中心缩放。按 E 开启或关闭边缘滚屏，按 V 收起或展开小地图。
+- **按住中键拖动、Alt（Mac 上为 Option）加左键拖动或使用 WASD** 平移。滚轮以光标为中心缩放。按 E 开启或关闭边缘滚屏，按 V 收起或展开小地图。
 - **G** 打开全图，点击一个据点跳转。也可以点击或拖动小地图，白框表示当前视野。B 定位港口，0 复位镜头，L 切换标记，左右方向键轮选据点。
 - 战区有 240 × 160 格，包含 1 座母港和 31 个野外据点。普通视图使用统一的地图比例。放大窗口会增加可见范围。全图模式单独等比适配窗口。
 - 进入「基地建设」，点选一栋建筑后可升级。除固定的司令部外，其余六栋可点击「迁建位置」，再选择绿色空地，右键或 Esc 取消。迁建不改变等级、在建任务或库存。
@@ -135,16 +141,36 @@ open 'dist/Release/铁湾远征 · 前线.app'
 
 地图进入前台即开始计时。地图速度为 1、4、12 和 30 倍。每 60 秒模拟时间结算一份标示的每分钟产量，实际按经过时间累积。后台按普通速度结算生产、后勤及航运，地图上的移动和攻守冻结。打开指挥手册或设置也会暂停战役。关掉客户端后再次启动时最多补算 8 小时，暂停状态不补算。
 
-1.4 的独立存档目录是 `~/Library/Application Support/IronHarbor/Frontline/`。首次打开且没有新版存档时，优先继承相邻 `Fleet/` 目录的 1.3 快照。没有 1.3 文件时再查找上一级的 1.2 快照。旧版文件保留，各版本此后独立推进。新旧版本都在运行时也不会自动合并进度。旧版已经出征的队伍会按原来的结算方式走完，新发起的陆地占领、掠夺在大地图进行。演习只保留最高星数，所有存档位共享，退出应用后无需继续未完成的演习。
+1.4 的存档按当前系统用户独立保存。Windows 位于 `%LOCALAPPDATA%\IronHarbor\Frontline\`，macOS 位于 `~/Library/Application Support/IronHarbor/Frontline/`。首次打开且没有新版存档时，优先继承相邻 `Fleet/` 目录的 1.3 快照。没有 1.3 文件时再查找上一级的 1.2 快照。旧版文件保留，各版本此后独立推进。新旧版本都在运行时也不会自动合并进度。旧版已经出征的队伍会按原来的结算方式走完，新发起的陆地占领、掠夺在大地图进行。演习只保留最高星数，所有存档位共享，退出应用后无需继续未完成的演习。
 
-命令、交战进度、重要事件、定期检查点和正常退出会触发保存。⌘S 手动保存，⌘Q 或 ⌘W 保存退出。主文件为 `campaign.json`，备用为 `previous.json`。同一路径只允许一个写入进程。主文件损坏且备用通过校验时，程序先留存坏文件再恢复。遇到「未保存」提示时请先查看提示原因。
+命令、交战进度、重要事件、定期检查点和正常退出会触发保存。Windows 用 Ctrl+S 手动保存，Ctrl+Q 或 Ctrl+W 保存退出。Mac 使用对应的 ⌘ 快捷键。主文件为 `campaign.json`，备用为 `previous.json`。同一路径只允许一个写入进程。主文件损坏且备用通过校验时，程序先留存坏文件再恢复。遇到「未保存」提示时请先查看提示原因。
 
 ## 源码与构建
 
-交付项目在 `~/home/IronHarbor`。本机的 Rust 工具链放在项目私有 `.tools/rust`，不改动全局 PATH。源码压缩包不含本机工具链、缓存、测试存档和编译产物。另机编译需 Rust 2024 版兼容的近期稳定工具链、Xcode 和 macOS SDK。本次验证使用 Rust 1.100.1、Xcode 27.2 和 GPUI 0.2.2。首次获取依赖需要网络。GPUI 使用运行时着色器。
+先获取源码，首次构建需要联网下载 Rust 依赖。仓库通过 `Cargo.lock` 固定依赖版本。游戏素材在编译时嵌入客户端。
 
 ```sh
-cd ~/home/IronHarbor
+git clone https://github.com/winjayzwj/IronHarbor.git
+cd IronHarbor
+```
+
+### Windows x64
+
+使用 PowerShell 7、Rust 的 `x86_64-pc-windows-msvc` 工具链和 Visual Studio 的 C++ 桌面开发工具。安装含 `fxc.exe` 与 `rc.exe` 的 Windows SDK。脚本自动查找 x64 SDK 目录，也可用 `GPUI_FXC_PATH` 指定编译器。构建使用 GPUI 0.2.2，CI 固定 Rust 1.100.1。
+
+```powershell
+rustup toolchain install 1.100.1-x86_64-pc-windows-msvc --profile minimal --component rustfmt,clippy
+$env:RUSTUP_TOOLCHAIN = "1.100.1-x86_64-pc-windows-msvc"
+./scripts/windows.ps1 -Test -VerifyWindow
+```
+
+生成 `dist/IronHarbor-1.4.0-Windows-x64.zip`，包含游戏、说明、文件校验值和第三方许可。去掉 `-Test` 可只做发布构建。去掉 `-VerifyWindow` 可在无图形桌面时跳过启动检查。开启窗口检查会创建独立临时存档并从解压目录运行两次，确认首帧绘制、初始编制和同一地图种子的恢复。
+
+### macOS
+
+使用近期稳定版 Rust、Xcode 和 macOS SDK。已用 Rust 1.100.1 和 Xcode 27.2 构建。脚本优先使用项目下的可选私有工具链，找不到时使用系统工具链。
+
+```sh
 source scripts/env.sh
 cargo fmt --all -- --check
 cargo clippy --release --locked --all-targets -- -D warnings
@@ -171,7 +197,8 @@ open 'dist/Release/铁湾远征 · 前线.app'
 | `src/drill.rs`、`src/school.rs` | 演习剧本、目标、独立时钟和星级 |
 | `src/sea_tests.rs` | 航运和交锋数值回归测试 |
 | `src/save.rs` | 存档校验、写入、备份和离线结算 |
-| `src/audio.rs`、`src/effects.m` | Rust 合成短音效，用 AppKit 播放 |
+| `src/audio.rs`、`src/effects.m` | Rust 合成短音效，Windows 使用 WinMM，macOS 使用 AppKit |
+| `windows/`、`scripts/windows.ps1` | Windows 清单、应用图标、[内置字体](windows/fonts/README.md)和便携包构建 |
 | `assets/`、`ART.md` | 图集、场景和完整的内置 ImageGen 提示词 |
 | `PERF.md` | 实机验收、性能测量和边界 |
 

@@ -1,10 +1,22 @@
 # 铁湾远征 1.4 · 前线验收记录
 
-2026 年 12 月 15 日，北京时间。构建和验收使用 Apple Silicon Mac、16 GB 内存、macOS 27.2.1、Rust 1.100.1、Xcode 27.2 和 GPUI 0.2.2。数据均来自本机 Release 构建。
+2026 年 12 月 15 日，北京时间。Windows 和 macOS 均使用 Rust 1.100.1、GPUI 0.2.2 和锁定的依赖。平台测试分别执行，帧率与模拟性能数字仅来自 Apple Silicon Mac。
+
+## Windows x64 构建
+
+- [Windows 原生构建](https://github.com/winjayzwj/IronHarbor/actions/runs/49461699529)使用提交 [6aa28de](https://github.com/winjayzwj/IronHarbor/commit/6aa28de18185d42d2032affbfa7dbd6efc5b1a85)，运行环境为 Windows Server 2025、x86_64 MSVC 和 Windows SDK 10.0.26100.0。
+- 格式检查和 Clippy 严格检查通过。73 项库测试和 9 项客户端测试均通过，包含对 WinMM 所用 WAV 文件头、样本振幅和播放时长的检查。Cargo 提醒间接依赖 `proc-macro-error2 2.0.1` 存在未来 Rust 兼容风险。
+- 脚本从包含空格和中文的路径解压便携 ZIP，使用同一个独立存档目录启动两次。两次均通过 GPUI 首帧回调检查，战役种子均为 66610300，初始编制均为 29 个单位。验证程序要求场景已生成控件、游戏状态有效、存档可写，再保存退出。
+- [便携包](https://github.com/winjayzwj/IronHarbor/actions/runs/49461699529/artifacts/16843821715)中 `IronHarbor-1.4.0-Windows-x64.zip` 的 SHA-256 为 `51b85ffd60acfb47d3c7d6e0989c9bf2b6b6c7bf0e12b9beda22ba1dcee2c93e`。解压后的 `SHA256SUMS.txt` 列出游戏和说明文件的校验值。
+- 在可用的 Windows 图形环境中，执行 `./scripts/windows.ps1 -Test -VerifyWindow` 复验。该自动化流程覆盖窗口构建和存读档，未覆盖 Windows 10/11 实体机上的长时间交互、显卡兼容性、帧率或实际听感。Windows 便携版未签名。
+
+## macOS 本机环境
+
+使用 Apple Silicon Mac、16 GB 内存、macOS 27.2.1 和 Xcode 27.2。下列窗口与性能数据来自前线版 macOS Release。
 
 ## 验收结论
 
-- 81 项测试通过，其中 73 项覆盖模拟、存档和图像资源，8 项覆盖窗口坐标、镜头、海图和音效。格式检查和 Clippy 的 `-D warnings` 通过。Cargo 仍提醒两个间接依赖 `block 0.1.6` 和 `proc-macro-error2 2.0.1` 有未来版本兼容风险。
+- 跨平台适配后本机重新运行的 82 项测试均通过，其中 73 项库测试，9 项客户端测试。格式检查和 Clippy 的 `-D warnings` 通过。Cargo 仍提醒两个间接依赖 `block 0.1.6` 和 `proc-macro-error2 2.0.1` 有未来版本兼容风险。
 - 1.4 的陆地掠夺和占领直接从兵营编制调动地图部队。后勤、船队和海外交锋继续使用独立队列。演习、远洋交锋及旧版战报仍保留逐轮系统。
 - 交付 ZIP 使用 `ditto` 解压，逐文件对照构建目录，应用通过 `codesign --verify --strict`。包含本机临时签名，未做 Apple 公证。未在 Intel 或旧版 macOS 实机验证。
 
@@ -66,7 +78,7 @@
 - **保留遮挡后的时间处理**。窗口可能仍为活动窗口，但不再收到绘制回调。连续超时期间按后台处理生产与后勤，冻结新陆战。重返前台后恢复行军，避免追补一大段看不见的攻城。
 - **保留分队避让与到达修正**。初版在回营压力测试中有 1 个单位长期无法入营，修正避让造成的逆向位移和入营判断后，同一场景幸存者全部归队。
 
-## 复验方法
+## macOS 复验方法
 
 在项目根目录执行下列命令，示例通过新建的 `target/frontline-test-*` 目录隔离存档。
 
